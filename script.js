@@ -46,26 +46,30 @@ const lightboxClose = document.querySelector(".lightbox-close");
 let lastFocusedPortfolioItem = null;
 
 portfolioItems.forEach((item) => {
-  item.addEventListener("click", () => {
-    lastFocusedPortfolioItem = item;
-    lightboxImage.src = item.dataset.image;
-    lightboxImage.alt = item.querySelector("img").alt;
-    lightboxCaption.textContent = item.dataset.caption;
-    if (typeof lightbox.showModal === "function") lightbox.showModal();
-  });
+  if (lightbox && lightboxImage && lightboxCaption) {
+    item.addEventListener("click", () => {
+      lastFocusedPortfolioItem = item;
+      lightboxImage.src = item.dataset.image;
+      lightboxImage.alt = item.querySelector("img").alt;
+      lightboxCaption.textContent = item.dataset.caption;
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+    });
+  }
 });
 
 function closeLightbox() {
-  if (lightbox.open) lightbox.close();
+  if (lightbox && lightbox.open) lightbox.close();
 }
 
-lightboxClose.addEventListener("click", closeLightbox);
-lightbox.addEventListener("click", (event) => {
-  if (event.target === lightbox) closeLightbox();
-});
-lightbox.addEventListener("close", () => {
-  if (lastFocusedPortfolioItem) lastFocusedPortfolioItem.focus();
-});
+if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+if (lightbox) {
+  lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+  lightbox.addEventListener("close", () => {
+    if (lastFocusedPortfolioItem) lastFocusedPortfolioItem.focus();
+  });
+}
 
 const enquiryForm = document.querySelector("#enquiry-form");
 const formStatus = document.querySelector("#form-status");
@@ -83,22 +87,30 @@ function validateField(field, errorElement, message) {
 }
 
 validationRules.forEach(({ field, error, message }) => {
+  if (!field || !error) return;
   field.addEventListener("blur", () => validateField(field, error, message));
   field.addEventListener("input", () => {
     if (field.getAttribute("aria-invalid") === "true") validateField(field, error, message);
   });
 });
 
-enquiryForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  formStatus.textContent = "";
-  const isValid = validationRules.map(({ field, error, message }) => validateField(field, error, message)).every(Boolean);
-  if (!isValid) {
-    validationRules.find(({ field }) => field.getAttribute("aria-invalid") === "true").field.focus();
-    formStatus.textContent = "Please review the highlighted fields.";
-    return;
-  }
-  formStatus.textContent = "Your enquiry is ready. This preview does not send or store form submissions.";
-});
+if (enquiryForm && formStatus) {
+  enquiryForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    formStatus.textContent = "";
+    const isValid = validationRules.map(({ field, error, message }) => {
+      if (!field || !error) return true;
+      return validateField(field, error, message);
+    }).every(Boolean);
+    if (!isValid) {
+      const invalid = validationRules.find(({ field }) => field && field.getAttribute("aria-invalid") === "true");
+      if (invalid) invalid.field.focus();
+      formStatus.textContent = "Please review the highlighted fields.";
+      return;
+    }
+    formStatus.textContent = "Your enquiry is ready. This preview does not send or store form submissions.";
+  });
+}
 
-document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+const yearElement = document.querySelector("#current-year");
+if (yearElement) yearElement.textContent = String(new Date().getFullYear());
