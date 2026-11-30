@@ -108,7 +108,16 @@ if (enquiryForm && formStatus) {
       formStatus.textContent = "Please review the highlighted fields.";
       return;
     }
-    formStatus.textContent = "Your enquiry is ready. This preview does not send or store form submissions.";
+    const name = document.querySelector("#name").value.trim();
+    const email = document.querySelector("#email").value.trim();
+    const service = document.querySelector("#service").value || "Not specified";
+    const message = document.querySelector("#message").value.trim();
+    const subject = encodeURIComponent(`Interior Design Enquiry from ${name}`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nService: ${service}\n\nProject details:\n${message}`
+    );
+    formStatus.textContent = "Opening your email application...";
+    window.location.href = `mailto:info@d2gointeriordesign.biz?subject=${subject}&body=${body}`;
   });
 }
 
