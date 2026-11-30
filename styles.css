@@ -133,6 +133,8 @@ blockquote { margin: 28px 0 31px; font-size: clamp(38px, 5vw, 63px); line-height
 .contact-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: clamp(60px, 10vw, 150px); padding-top: 48px; }
 .contact-details h3, .enquiry-form h3 { margin: 0 0 18px; font: 22px var(--serif); }
 .contact-details address { margin-bottom: 15px; color: rgba(255,255,255,.72); font-size: 13px; font-style: normal; line-height: 1.9; }
+.contact-phone { display: block; margin: -4px 0 8px; color: var(--gold-light); font-size: 12px; }
+.contact-phone:hover { text-decoration: underline; }
 .contact-email { display: block; margin: -4px 0 17px; color: var(--gold-light); font-size: 12px; }
 .contact-email:hover { text-decoration: underline; }
 .map-frame { height: 185px; margin-top: 25px; overflow: hidden; background: #464641; }
